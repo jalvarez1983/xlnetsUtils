@@ -26,11 +26,19 @@ let context;
 let extensionId;
 let userDataDir;
 
+const READY = "#mainView:not([hidden]), #lockedView:not([hidden])";
+
 async function openPopup() {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  await page.locator("#mainView:not([hidden]), #lockedView:not([hidden])").waitFor();
+  await page.locator(READY).waitFor();
   return page;
+}
+
+/** Recarga el popup y espera a que termine de pintarse (si no, las comprobaciones llegan antes). */
+async function reloadPopup(page) {
+  await page.reload();
+  await page.locator(READY).waitFor();
 }
 
 /** El popup abierto como pestaña se vería a sí mismo como pestaña activa: le indicamos cuál usar. */
@@ -108,7 +116,7 @@ describe("popup", () => {
     await popup.evaluate(() =>
       localStorage.setItem("usuarios", JSON.stringify([{ username: "antiguo", password: "pw" }])),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator(".user .username", { hasText: "antiguo" }).waitFor();
     assert.match(await popup.locator("#message").textContent(), /1/);
     assert.equal(await popup.evaluate(() => localStorage.getItem("usuarios")), null);
@@ -120,8 +128,8 @@ describe("popup", () => {
   it("añade (con Enter), evita duplicados, edita, busca, filtra y borra en dos pasos", async () => {
     const popup = await openPopup();
     await clearStorage(popup);
-    await popup.reload();
-    assert.equal(await popup.locator("#emptyState").isVisible(), true);
+    await reloadPopup(popup);
+    await popup.locator("#emptyState").waitFor();
 
     await popup.click("#toggleUserForm");
     assert.equal(await popup.locator("#formPassword").getAttribute("type"), "password");
@@ -151,7 +159,7 @@ describe("popup", () => {
     await popup.fill("#formAlias", "Admin PRU");
     await popup.click("#userFormSubmit");
     await popup.locator(".alias", { hasText: "Admin PRU" }).waitFor();
-    assert.equal(await popup.locator("#userFormPanel").isHidden(), true);
+    await popup.locator("#userFormPanel").waitFor({ state: "hidden" });
 
     // Buscar y filtrar
     await popup.fill("#search", "admin");
@@ -188,7 +196,7 @@ describe("popup", () => {
         users: ["a", "b", "c"].map((u) => ({ id: u, username: u, password: u, alias: "", env: "", favorite: false })),
       }),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator('.user[data-id="c"]').focus();
     await popup.keyboard.press("Alt+ArrowUp");
     await popup.waitForFunction(() => document.querySelector(".user .username").parentElement);
@@ -209,7 +217,7 @@ describe("popup", () => {
         users: [{ id: "u1", username: "ana", password: "Secreta1", alias: "", env: "des", favorite: false }],
       }),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     const login = await context.newPage();
     await login.goto(url);
     await targetTab(popup, url);
@@ -231,7 +239,7 @@ describe("popup", () => {
         users: [{ id: "u1", username: "ana", password: "x", alias: "", env: "", favorite: false }],
       }),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     const other = await context.newPage();
     await other.goto(`${DES}/otra`);
     await targetTab(popup, `${DES}/otra`);
@@ -264,7 +272,7 @@ describe("popup", () => {
       const original = chrome.tabs.query.bind(chrome.tabs);
       chrome.tabs.query = async (q) => (q.active ? original({ url }) : original(q));
     }, url);
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator(".user").first().waitFor();
     assert.equal(await popup.locator("#envBadge").textContent(), "DES");
     assert.deepEqual(await popup.locator(".user .username").allTextContents(), ["des-user", "comun"]);
@@ -280,7 +288,7 @@ describe("popup", () => {
         users: [{ id: "1", username: "ana", password: "Clave-Exportada-99", alias: "", env: "", favorite: false }],
       }),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.click("#toggleImportExport");
 
     const [plain] = await Promise.all([popup.waitForEvent("download"), popup.click("#exportBtn")]);
@@ -353,7 +361,7 @@ describe("popup", () => {
         users: [{ id: "1", username: "ana", password: "MuySecreta", alias: "", env: "", favorite: false }],
       }),
     );
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.click("#toggleSecurity");
     await popup.fill("#masterPassword", "corta");
     await popup.fill("#masterPasswordRepeat", "corta");
@@ -372,7 +380,7 @@ describe("popup", () => {
     assert.ok(!JSON.stringify(data).includes("MuySecreta"));
 
     // Sigue desbloqueado en la sesión: se pueden añadir usuarios (se guardan cifrados)
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator(".user", { hasText: "ana" }).waitFor();
     await popup.click("#toggleUserForm");
     await popup.fill("#formUsername", "eva");
@@ -384,7 +392,7 @@ describe("popup", () => {
     // Bloquear y desbloquear
     await popup.click("#lockBtn");
     await popup.locator("#lockedView:not([hidden])").waitFor();
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator("#lockedView:not([hidden])").waitFor();
     await popup.fill("#unlockPassword", "incorrecta");
     await popup.press("#unlockPassword", "Enter");
@@ -416,12 +424,57 @@ describe("popup", () => {
     await popup.click("#masterSubmit");
     await popup.locator("#disableForm:not([hidden])").waitFor();
     await popup.evaluate(() => chrome.storage.session.clear());
-    await popup.reload();
+    await reloadPopup(popup);
     await popup.locator("#lockedView summary").click();
     await popup.click("#resetBtn");
     await popup.click("#resetBtn");
     await popup.locator("#mainView:not([hidden])").waitFor();
     assert.deepEqual(await storage(popup), {});
+    await popup.close();
+  });
+});
+
+describe("compatibilidad con Firefox", () => {
+  it("el manifest compartido carga en Chromium (service worker incluido)", async () => {
+    const popup = await openPopup();
+    const manifest = await popup.evaluate(() => chrome.runtime.getManifest());
+    assert.equal(manifest.background.service_worker, "background.js");
+    assert.equal(manifest.browser_specific_settings.gecko.id, "xlnetsutils@jalvarez1983.github.io");
+    assert.ok(context.serviceWorkers().some((w) => w.url().endsWith("/background.js")));
+    await popup.close();
+  });
+
+  it("Importar / Exportar se puede abrir en una pestaña (lo que usa Firefox)", async () => {
+    const popup = await openPopup();
+    await clearStorage(popup);
+    await popup.evaluate(() =>
+      chrome.storage.local.set({
+        users: [{ id: "1", username: "ana", password: "x", alias: "", env: "", favorite: false }],
+      }),
+    );
+    const tab = await context.newPage();
+    await tab.goto(`chrome-extension://${extensionId}/popup.html?view=tab#importExport`);
+    await tab.locator("#importExportPanel:not([hidden])").waitFor();
+    assert.equal(await tab.locator("body.in-tab").count(), 1);
+    assert.equal(await tab.locator(".btn-login").first().isVisible(), false, "sin botones de login en la pestaña");
+    await tab.setInputFiles("#importFile", {
+      name: "u.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify([{ username: "eva", password: "e" }])),
+    });
+    await tab.click("#importMerge");
+    await tab.locator(".user", { hasText: "eva" }).waitFor();
+    await tab.close();
+    await popup.close();
+  });
+
+  it("no muestra el aviso de permisos cuando están concedidos", async () => {
+    const popup = await openPopup();
+    await popup.waitForFunction(async () =>
+      chrome.permissions.contains({ origins: chrome.runtime.getManifest().host_permissions }),
+    );
+    await popup.waitForTimeout(100);
+    assert.equal(await popup.locator("#permissionNotice").isVisible(), false);
     await popup.close();
   });
 });
