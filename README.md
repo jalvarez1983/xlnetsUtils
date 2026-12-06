@@ -20,38 +20,38 @@ Extensión de Chrome, Edge y Firefox con utilidades para la autenticación en XL
 
 ## Instalación
 
-Las descargas están en la página de [Releases](https://github.com/jalvarez1983/xlnetsUtils/releases); los enlaces de abajo bajan siempre la última versión. Si aún no hay ninguna publicada, cualquier PR o commit en `main` deja los paquetes como artefactos en la pestaña [Actions](https://github.com/jalvarez1983/xlnetsUtils/actions/workflows/ci.yml) (hace falta iniciar sesión en GitHub).
+**Descarga:** [xlnetsUtils-main.zip](https://github.com/jalvarez1983/xlnetsUtils/archive/refs/heads/main.zip) (siempre la última versión de `main`). Descomprímelo: la extensión es la carpeta `xlnetsUtils-main/xlnetsUtils`, la que contiene `manifest.json`.
 
 ### Chrome
 
-1. Descarga [xlnetsUtils.zip](https://github.com/jalvarez1983/xlnetsUtils/releases/latest/download/xlnetsUtils.zip) (última versión) y descomprímelo.
+1. Descarga [xlnetsUtils-main.zip](https://github.com/jalvarez1983/xlnetsUtils/archive/refs/heads/main.zip) y descomprímelo.
 2. Abre Chrome y ve a `chrome://extensions/`.
 3. Activa el "Modo de desarrollador" (arriba a la derecha).
-4. Pulsa "Cargar extensión sin empaquetar" y elige la carpeta `xlnetsUtils` (la que contiene `manifest.json`).
+4. Pulsa "Cargar extensión sin empaquetar" y elige la carpeta `xlnetsUtils-main/xlnetsUtils` (la que contiene `manifest.json`).
 5. En los detalles de la extensión, activa "Permitir en incógnito".
 6. Ancla la extensión para tenerla siempre visible en la barra de herramientas.
 
 ### Edge
 
-1. Descarga [xlnetsUtils.zip](https://github.com/jalvarez1983/xlnetsUtils/releases/latest/download/xlnetsUtils.zip) (última versión) y descomprímelo.
+1. Descarga [xlnetsUtils-main.zip](https://github.com/jalvarez1983/xlnetsUtils/archive/refs/heads/main.zip) y descomprímelo.
 2. Abre Edge y ve a `edge://extensions/`.
 3. Activa el "Modo para desarrolladores" (panel izquierdo).
-4. Pulsa "Cargar desempaquetada" y elige la carpeta `xlnetsUtils` (la que contiene `manifest.json`).
+4. Pulsa "Cargar desempaquetada" y elige la carpeta `xlnetsUtils-main/xlnetsUtils` (la que contiene `manifest.json`).
 5. En los detalles de la extensión, activa "Permitir en InPrivate".
 6. Ancla la extensión para tenerla siempre visible en la barra de herramientas.
 
 ### Firefox (128 o superior)
 
-1. Abre [xlnetsUtils.xpi](https://github.com/jalvarez1983/xlnetsUtils/releases/latest/download/xlnetsUtils.xpi) con Firefox (última versión, firmada por Mozilla) y pulsa "Añadir".
-2. Acepta el acceso a los dominios de XLNetS. Si lo retiras más tarde, el popup muestra un aviso con el botón "Dar acceso".
-3. Para usarla en ventanas privadas: `about:addons` → xlnetsUtils → "Ejecutar en ventanas privadas" → Permitir.
-4. Ánclala a la barra de herramientas desde el botón de extensiones.
+Firefox solo instala de forma permanente extensiones firmadas por Mozilla. Mientras no haya una versión firmada, se puede cargar de forma temporal (se quita al cerrar Firefox):
 
-Firefox la actualiza sola cuando se publica una versión nueva.
+1. Descarga [xlnetsUtils-main.zip](https://github.com/jalvarez1983/xlnetsUtils/archive/refs/heads/main.zip) y descomprímelo.
+2. Abre `about:debugging#/runtime/this-firefox` y pulsa "Cargar complemento temporal…".
+3. Elige el fichero `manifest.json` de la carpeta `xlnetsUtils-main/xlnetsUtils`.
+4. Si el popup avisa de que no tiene acceso a los dominios de XLNetS, pulsa "Dar acceso".
+
+Cuando se publique una versión firmada aparecerá en [Releases](https://github.com/jalvarez1983/xlnetsUtils/releases) como `xlnetsUtils.xpi`: se instala abriéndolo con Firefox, queda de forma permanente y se actualiza sola. Para usarla en ventanas privadas: `about:addons` → xlnetsUtils → "Ejecutar en ventanas privadas" → Permitir.
 
 En Firefox, **Importar / Exportar** se abre en una pestaña: el selector de ficheros cierra el popup y se perdería la importación.
-
-Para probar un `.xpi` sin firmar (el artefacto del CI): `about:debugging#/runtime/this-firefox` → "Cargar complemento temporal…" y elige el fichero. Se quita al cerrar Firefox.
 
 ### Actualizar desde la versión 3.0
 
@@ -111,7 +111,7 @@ npm run check
 
 1. Sube `version` en `xlnetsUtils/manifest.json` (y en `package.json`) y añade la entrada en [CHANGELOG.md](CHANGELOG.md).
 2. Crea y sube la etiqueta: `git tag v3.2.0 && git push origin v3.2.0`.
-3. La GitHub Action **Release** genera `xlnetsUtils.zip` (Chrome y Edge), firma `xlnetsUtils.xpi` con Mozilla (Firefox) y los publica; los enlaces de descarga del README apuntan siempre a la última. La firma de Firefox necesita dos secretos del repositorio: ver [docs/PUBLICAR.md](docs/PUBLICAR.md#firefox-firma-automática).
+3. La GitHub Action **Release** genera `xlnetsUtils.zip` (Chrome y Edge), firma `xlnetsUtils.xpi` con Mozilla (Firefox) y los publica; quedan en [Releases](https://github.com/jalvarez1983/xlnetsUtils/releases). El enlace principal del README descarga `main` y no depende de las releases. La firma de Firefox necesita dos secretos del repositorio: ver [docs/PUBLICAR.md](docs/PUBLICAR.md#firefox-firma-automática).
 
 Para publicarla en la Chrome Web Store o en Edge Add-ons (y que se actualice sola), ver [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
