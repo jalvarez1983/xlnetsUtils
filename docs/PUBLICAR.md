@@ -1,4 +1,4 @@
-# Publicar en la Chrome Web Store y en Edge Add-ons
+# Publicar en la Chrome Web Store, Edge Add-ons y Firefox
 
 Publicar la extensión como **no listada** (solo la encuentra quien tiene el enlace) evita el modo desarrollador y hace que se actualice sola. Estos pasos los tiene que hacer la persona propietaria de la cuenta.
 
@@ -25,6 +25,24 @@ Publicar la extensión como **no listada** (solo la encuentra quien tiene el enl
 2. "Crear extensión" → sube el mismo `xlnetsUtils.zip`.
 3. Rellena la ficha y la privacidad con la misma información.
 4. Visibilidad: **Oculta**. Envía a revisión.
+
+## Firefox (firma automática)
+
+Firefox solo instala extensiones firmadas por Mozilla. La Action **Release** firma el `.xpi` como extensión **no listada** (no aparece en el buscador de addons.mozilla.org) y publica un `updates.json` para que Firefox la actualice sola desde las releases de GitHub. Configuración, una sola vez:
+
+1. Crea una cuenta en [addons.mozilla.org](https://addons.mozilla.org/developers/) (gratis).
+2. Genera las credenciales de la API en [Gestionar claves de API](https://addons.mozilla.org/developers/addon/api/key/).
+3. En GitHub: Settings → Secrets and variables → Actions → New repository secret, crea:
+   - `AMO_JWT_ISSUER` con el "emisor JWT" (JWT issuer).
+   - `AMO_JWT_SECRET` con el "secreto JWT" (JWT secret).
+4. Crea la etiqueta de la versión. La primera firma de un complemento nuevo puede tardar unos minutos (revisión automática de Mozilla); la Action espera hasta 30 minutos.
+
+Notas:
+
+- El identificador del complemento es `xlnetsutils@jalvarez1983.github.io` (`browser_specific_settings` en el manifest). No lo cambies: Firefox lo usa para reconocer las actualizaciones.
+- Mozilla no deja firmar dos veces la misma versión: si la firma falla después de subirse, sube la versión (por ejemplo 3.2.1) y crea otra etiqueta.
+- Sin los secretos, la release sale igualmente, pero solo con el zip de Chrome y Edge.
+- Si prefieres publicarla en el catálogo de addons.mozilla.org (listada), hay que quitar `update_url` del manifest y subirla desde el panel de desarrollador.
 
 ## Nuevas versiones
 

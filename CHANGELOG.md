@@ -1,5 +1,15 @@
 # Cambios
 
+## 3.2.0
+
+- **Firefox** (128 o superior) con el mismo código: el manifest declara el fondo como service worker (Chrome, Edge) y como script (Firefox), con identificador de Firefox y actualizaciones automáticas desde las releases de GitHub.
+- La extensión usa la API `browser` en Firefox y `chrome` en Chrome y Edge (`lib/browser.js`).
+- En Firefox, Importar / Exportar se abre en una pestaña, porque el selector de ficheros cierra el popup.
+- Aviso en el popup, con botón para concederlo, si falta el acceso a los dominios de XLNetS (Firefox permite retirarlo).
+- Release: firma el `.xpi` con Mozilla (no listado) y publica `updates.json`. CI: valida con `web-ext lint` y deja el `.xpi` sin firmar como artefacto.
+- Documentada la versión mínima real de Node.js para desarrollar (20.19 / 22.13).
+- Pruebas end-to-end más estables: esperan a que el popup se pinte tras recargarlo.
+
 ## 3.1.0
 
 ### Seguridad y permisos

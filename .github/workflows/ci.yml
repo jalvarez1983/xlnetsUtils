@@ -24,14 +24,21 @@ jobs:
         run: npm run format:check
       - name: Pruebas unitarias
         run: npm test
+      - name: Validar para Firefox (web-ext lint de Mozilla)
+        run: npm run lint:firefox
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Pruebas end-to-end (extensión cargada en Chromium)
         run: npm run test:e2e
       - name: Empaquetar
-        run: npm run zip
-      - name: Subir el zip para probar el PR
+        run: npm run zip && npm run xpi
+      - name: Subir el zip (Chrome / Edge) para probar el PR
         uses: actions/upload-artifact@v4
         with:
           name: xlnetsUtils
           path: dist/xlnetsUtils.zip
+      - name: Subir el .xpi sin firmar (Firefox, cargar desde about:debugging)
+        uses: actions/upload-artifact@v4
+        with:
+          name: xlnetsUtils-firefox-sin-firmar
+          path: dist/xlnetsUtils-firefox.xpi

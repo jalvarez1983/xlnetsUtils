@@ -57,6 +57,13 @@
 
       <p id="message" class="message" role="status" aria-live="polite" hidden></p>
 
+      <div id="permissionNotice" class="message error notice" hidden>
+        <span data-i18n="permissionMissing">La extensión no tiene acceso a los dominios de XLNetS.</span>
+        <button id="grantPermission" class="btn btn-primary" type="button" data-i18n="grantPermission">
+          Dar acceso
+        </button>
+      </div>
+
       <!-- Vista bloqueada (contraseña maestra) -->
       <section id="lockedView" hidden>
         <form id="unlockForm" class="stack">

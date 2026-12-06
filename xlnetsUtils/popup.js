@@ -1,3 +1,4 @@
+import { api, isFirefox } from "./lib/browser.js";
 import { decryptWithPassword, encryptWithPassword } from "./lib/crypto.js";
 import { detectEnv } from "./lib/env.js";
 import { t, localizePage } from "./lib/i18n.js";
@@ -18,6 +19,11 @@ import {
 
 const MIN_PASSWORD = 8;
 const $ = (id) => document.getElementById(id);
+
+// El popup también se puede abrir en una pestaña (popup.html?view=tab). En Firefox, Importar /
+// Exportar se abre así porque el selector de ficheros cierra el popup y se perdería la importación.
+const IN_TAB = new URLSearchParams(location.search).get("view") === "tab";
+const HOST_ORIGINS = api.runtime.getManifest().host_permissions ?? [];
 
 const state = {
   users: [],
@@ -83,6 +89,11 @@ function togglePanel(buttonId) {
   if (buttonId === "toggleUserForm") {
     if (isOpen && state.editingId === null) return closeUserForm();
     return openUserForm(null);
+  }
+  if (buttonId === "toggleImportExport" && isFirefox && !IN_TAB && !isOpen) {
+    api.tabs.create({ url: api.runtime.getURL("popup.html?view=tab#importExport") });
+    window.close();
+    return;
   }
   openPanel(buttonId, !isOpen);
   if (buttonId === "toggleImportExport") resetImport();
@@ -222,7 +233,7 @@ function renderUser(user) {
 /* ---------- Acciones sobre usuarios ---------- */
 
 async function login(user, transform) {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return showMessage(t("errNoAccess"), "error");
   const result = await loginInTab(
     tab.id,
@@ -504,6 +515,7 @@ async function submitUnlock(event) {
   state.locked = false;
   render();
   $("search").focus();
+  openInitialPanel();
 }
 
 async function lockNow() {
@@ -527,12 +539,35 @@ async function resetAll() {
   showMessage(t("msgReset"));
 }
 
+/* ---------- Permisos de los dominios de XLNetS ---------- */
+
+// Firefox permite retirar el acceso a los dominios; sin él no se desactiva WIA ni funciona el atajo.
+async function checkHostPermissions() {
+  if (HOST_ORIGINS.length === 0) return;
+  $("permissionNotice").hidden = await api.permissions.contains({ origins: HOST_ORIGINS });
+}
+
+function requestHostPermissions() {
+  // Sin await antes: Firefox solo acepta la petición dentro del clic del usuario.
+  api.permissions.request({ origins: HOST_ORIGINS }).then((granted) => {
+    $("permissionNotice").hidden = granted;
+    if (granted) showMessage(t("msgPermissionGranted"));
+  });
+}
+
+/** En la pestaña de Importar / Exportar (Firefox), abre ese panel directamente. */
+function openInitialPanel() {
+  if (location.hash === "#importExport" && !state.locked) openPanel("toggleImportExport", true);
+}
+
 /* ---------- Atajo de teclado ---------- */
 
 async function renderShortcutHint() {
-  const commands = await chrome.commands.getAll();
+  const commands = await api.commands.getAll();
   const shortcut = commands.find((c) => c.name === "login-last-user")?.shortcut;
-  $("shortcutHint").textContent = shortcut ? t("shortcutHint", [shortcut]) : t("shortcutUnset");
+  $("shortcutHint").textContent = shortcut
+    ? t("shortcutHint", [shortcut])
+    : t(isFirefox ? "shortcutUnsetFirefox" : "shortcutUnset");
 }
 
 /* ---------- Inicio ---------- */
@@ -575,6 +610,7 @@ function bindEvents() {
   $("unlockForm").addEventListener("submit", submitUnlock);
   $("lockBtn").addEventListener("click", lockNow);
   $("resetBtn").addEventListener("click", resetAll);
+  $("grantPermission").addEventListener("click", requestHostPermissions);
 
   document.addEventListener("keydown", (event) => {
     // "/" o Ctrl+F llevan al buscador.
@@ -591,16 +627,21 @@ function bindEvents() {
 async function init() {
   localizePage();
   bindEvents();
+  document.body.classList.toggle("in-tab", IN_TAB);
 
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  state.tabEnv = detectEnv(tab?.url);
-  state.envFilter = state.tabEnv ?? "all";
-  renderEnvBadge();
+  if (!IN_TAB) {
+    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+    state.tabEnv = detectEnv(tab?.url);
+    state.envFilter = state.tabEnv ?? "all";
+    renderEnvBadge();
+  }
 
   const migrated = await store.migrateLegacy(localStorage);
   await reload();
   if (migrated > 0) showMessage(t("msgMigrated", [String(migrated)]));
   if (!state.locked) $("search").focus();
+  openInitialPanel();
+  checkHostPermissions();
   renderShortcutHint();
 }
 

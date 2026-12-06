@@ -1,5 +1,9 @@
-# Publica una release con el zip de la extensión al crear una etiqueta vX.Y.Z.
-# La etiqueta debe coincidir con "version" de xlnetsUtils/manifest.json.
+# Publica una release al crear una etiqueta vX.Y.Z (debe coincidir con "version" del manifest):
+#  - xlnetsUtils.zip  → Chrome y Edge
+#  - xlnetsUtils.xpi  → Firefox, firmado por Mozilla como extensión no listada
+#  - updates.json     → para que Firefox actualice la extensión solo
+# La firma de Firefox necesita los secretos AMO_JWT_ISSUER y AMO_JWT_SECRET (ver docs/PUBLICAR.md).
+# Sin ellos, la release sale solo con el zip.
 name: Release
 
 on:
@@ -12,8 +16,14 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Comprobar que la etiqueta coincide con la versión del manifest
         run: |
           version=$(node -p "require('./xlnetsUtils/manifest.json').version")
@@ -21,12 +31,32 @@ jobs:
             echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión del manifest ($version)"
             exit 1
           fi
-      - name: Empaquetar
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Empaquetar para Chrome y Edge
         run: npm run zip
+      - name: Firmar para Firefox (no listada en addons.mozilla.org)
+        if: env.AMO_JWT_ISSUER != ''
+        run: |
+          npx --yes web-ext@8 sign --source-dir xlnetsUtils --channel unlisted \
+            --artifacts-dir dist/firefox --approval-timeout 1800000 \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          mv dist/firefox/*.xpi dist/xlnetsUtils.xpi
+          node -e '
+            const manifest = require("./xlnetsUtils/manifest.json");
+            const id = manifest.browser_specific_settings.gecko.id;
+            const link = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${process.env.GITHUB_REF_NAME}/xlnetsUtils.xpi`;
+            const updates = { addons: { [id]: { updates: [{ version: manifest.version, update_link: link }] } } };
+            require("fs").writeFileSync("dist/updates.json", JSON.stringify(updates, null, 2));
+          '
+      - name: Aviso si no se firma para Firefox
+        if: env.AMO_JWT_ISSUER == ''
+        run: echo "::warning::Sin los secretos AMO_JWT_ISSUER/AMO_JWT_SECRET la release no incluye la versión de Firefox."
       - name: Crear la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/xlnetsUtils.zip \
+          assets=(dist/xlnetsUtils.zip)
+          [ -f dist/xlnetsUtils.xpi ] && assets+=(dist/xlnetsUtils.xpi dist/updates.json)
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
             --title "xlnetsUtils $GITHUB_REF_NAME" \
             --generate-notes
