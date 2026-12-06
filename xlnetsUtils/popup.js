@@ -1,149 +1,607 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const userList = document.getElementById("userList");
-  const addUserBtn = document.getElementById("addUser");
-  const newUserName = document.getElementById("newUserName");
-  const newPassword = document.getElementById("newPassword");
-  const exportBtn = document.getElementById("exportBtn");
-  const importBtn = document.getElementById("importBtn");
-  const importFile = document.getElementById("importFile");
+import { decryptWithPassword, encryptWithPassword } from "./lib/crypto.js";
+import { detectEnv } from "./lib/env.js";
+import { t, localizePage } from "./lib/i18n.js";
+import { applyTransform, loginInTab } from "./lib/inject.js";
+import * as store from "./lib/storage.js";
+import {
+  EXPORT_FORMAT,
+  SCHEMA,
+  findDuplicate,
+  mergeUsers,
+  moveUser,
+  normalizeUser,
+  parseImport,
+  toExportList,
+  validateList,
+  visibleUsers,
+} from "./lib/users.js";
 
-  let usuarios = JSON.parse(localStorage.getItem("usuarios") || "[]");
+const MIN_PASSWORD = 8;
+const $ = (id) => document.getElementById(id);
 
-  const guardarUsuarios = () => {
-    localStorage.setItem("usuarios", JSON.stringify(usuarios));
-  };
+const state = {
+  users: [],
+  encrypted: false,
+  locked: false,
+  tabEnv: null,
+  envFilter: "all",
+  query: "",
+  editingId: null,
+  pendingDelete: null,
+  pendingImport: null,
+  dragId: null,
+};
 
-  const inyectarUsuario = (username, password) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      const currentTab = tabs[0];
-      console.log(currentTab.id);
-      chrome.scripting.executeScript({
-        target: { tabId: currentTab.id },
-        func: setUserPass,
-        args: [username, password], // Pasar username y password
-      });
+/* ---------- Utilidades de interfaz ---------- */
+
+let messageTimer;
+function showMessage(text, type = "info") {
+  const el = $("message");
+  el.textContent = text;
+  el.className = `message ${type}`;
+  el.hidden = false;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => (el.hidden = true), type === "error" ? 6000 : 3500);
+}
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("aria-") || key.startsWith("data-") || key === "role") node.setAttribute(key, value);
+    else node[key] = value;
+  }
+  node.append(...children);
+  return node;
+}
+
+const PANELS = {
+  toggleUserForm: "userFormPanel",
+  toggleImportExport: "importExportPanel",
+  toggleSecurity: "securityPanel",
+};
+
+function openPanel(buttonId, open) {
+  for (const [btn, panel] of Object.entries(PANELS)) {
+    const show = btn === buttonId ? open : false;
+    $(panel).hidden = !show;
+    $(btn).setAttribute("aria-expanded", String(show));
+  }
+}
+
+function togglePanel(buttonId) {
+  const isOpen = !$(PANELS[buttonId]).hidden;
+  if (buttonId === "toggleUserForm") {
+    if (isOpen && state.editingId === null) return closeUserForm();
+    return openUserForm(null);
+  }
+  openPanel(buttonId, !isOpen);
+  if (buttonId === "toggleImportExport") resetImport();
+  if (buttonId === "toggleSecurity") renderSecurity();
+}
+
+/* ---------- Carga y guardado ---------- */
+
+async function reload() {
+  Object.assign(state, await store.loadState());
+  render();
+}
+
+async function persist(successMessage) {
+  const saved = await store.saveUsers(state.users);
+  if (!saved) {
+    showMessage(t("errLocked"), "error");
+    await reload();
+    return false;
+  }
+  render();
+  if (successMessage) showMessage(successMessage);
+  return true;
+}
+
+/* ---------- Render ---------- */
+
+function render() {
+  $("lockedView").hidden = !state.locked;
+  $("mainView").hidden = state.locked;
+  $("lockBtn").hidden = !state.encrypted || state.locked;
+  if (state.locked) {
+    $("unlockPassword").focus();
+    return;
+  }
+  renderFilter();
+  renderList();
+}
+
+function renderEnvBadge() {
+  const badge = $("envBadge");
+  if (!state.tabEnv) return;
+  badge.hidden = false;
+  badge.textContent = state.tabEnv.toUpperCase();
+  badge.classList.add(`env-${state.tabEnv}`);
+  badge.title = t("envBadgeTitle");
+}
+
+function renderFilter() {
+  for (const button of document.querySelectorAll(".segmented button")) {
+    button.setAttribute("aria-checked", String(button.dataset.env === state.envFilter));
+  }
+}
+
+function renderList() {
+  const list = $("userList");
+  const shown = visibleUsers(state.users, { env: state.envFilter, query: state.query });
+  list.replaceChildren(...shown.map(renderUser));
+
+  const empty = $("emptyState");
+  empty.hidden = shown.length > 0;
+  empty.textContent = state.users.length === 0 ? t("emptyNoUsers") : t("emptyNoMatch");
+}
+
+function renderUser(user) {
+  const li = el("li", { className: "user", draggable: true, tabIndex: 0, "data-id": user.id });
+  li.title = t("dragHint");
+
+  const grip = el("span", { className: "grip" }, icon("grip"));
+
+  const star = el(
+    "button",
+    {
+      type: "button",
+      className: "icon-btn star",
+      title: t("favorite"),
+      "aria-label": t("favorite"),
+      "aria-pressed": String(user.favorite),
+    },
+    icon("star"),
+  );
+  star.addEventListener("click", () => toggleFavorite(user.id));
+
+  const nameRow = el(
+    "span",
+    { className: "user-name-row" },
+    el("span", { className: "username", textContent: user.username, title: user.username }),
+  );
+  if (user.env) {
+    nameRow.append(el("span", { className: `env-tag env-${user.env}`, textContent: user.env.toUpperCase() }));
+  }
+  const main = el("div", { className: "user-main" }, nameRow);
+  if (user.alias) main.append(el("span", { className: "alias", textContent: user.alias, title: user.alias }));
+
+  const actions = el("div", { className: "actions" });
+  for (const [transform, labelKey] of [
+    ["original", "transformOriginal"],
+    ["upper", "transformUpper"],
+    ["lower", "transformLower"],
+  ]) {
+    const button = el("button", {
+      type: "button",
+      className: "btn btn-login",
+      textContent: t(labelKey),
+      title: t("loginAs", [user.username, t(`${labelKey}Full`)]),
     });
-    window.close();
-  };
+    button.addEventListener("click", () => login(user, transform));
+    actions.append(button);
+  }
 
-  const setUserPass = function (username, password) {
-    document.getElementById("idUsuario").value = username; // Setear username
-    document.getElementById("idPassword").value = password; // Setear password
-    document.getElementsByName("aceptar")[0].click(); // Hacer clic en el botón
-  };
+  const edit = el(
+    "button",
+    { type: "button", className: "icon-btn", title: t("edit"), "aria-label": t("edit") },
+    icon("edit"),
+  );
+  edit.addEventListener("click", () => openUserForm(user.id));
 
-  const renderUsuarios = () => {
-	userList.innerHTML = "";
-	usuarios.forEach(({ username, password }, index) => {
-	  const li = document.createElement("li");
-	  li.className = "list-group-item d-flex justify-content-between align-items-center";
-  
-	  // 🅰️ Zona izquierda: nombre
-	  const name = document.createElement("span");
-	  name.className = "username";
-	  name.textContent = username;
-  
-	  // 🅱️ Zona derecha: acciones
-	  const actions = document.createElement("div");
-	  actions.className = "d-flex align-items-center gap-1";
-  
-	  const createActionButton = (text, title, transformFn) => {
-		const btn = document.createElement("button");
-		btn.textContent = text;
-		btn.title = title;
-		btn.className = "btn btn-insertar btn-sm mx-1";
-		btn.onclick = () => inyectarUsuario(transformFn(username), transformFn(password));
-		return btn;
-	  };
-  
-	  actions.appendChild(createActionButton("Original", "Original", (u) => u));
-	  actions.appendChild(createActionButton("Mayúsculas", "Mayúsculas", (u) => u.toUpperCase()));
-	  actions.appendChild(createActionButton("Minúsculas", "Minúsculas", (u) => u.toLowerCase()));
-  
-	  const delBtn = document.createElement("button");
-	  delBtn.className = "btn btn-eliminar btn-sm ml-2";
-	  delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
-	  delBtn.onclick = () => {
-		const confirmed = window.confirm(`¿Eliminar el usuario "${username}"?`);
-		if (!confirmed) return;
-		usuarios.splice(index, 1);
-		guardarUsuarios();
-		renderUsuarios();
-	  };
-  
-	  actions.appendChild(delBtn);
-  
-	  li.appendChild(name);
-	  li.appendChild(actions);
-	  userList.appendChild(li);
-	});
-  };
-  
+  const confirming = state.pendingDelete === user.id;
+  const del = el(
+    "button",
+    {
+      type: "button",
+      className: `icon-btn danger${confirming ? " confirming" : ""}`,
+      title: t("delete"),
+      "aria-label": confirming ? t("confirmDelete", [user.username]) : t("delete"),
+    },
+    confirming ? t("confirmDeleteShort") : icon("trash"),
+  );
+  del.addEventListener("click", () => requestDelete(user.id));
+  actions.append(edit, del);
 
-  addUserBtn.addEventListener("click", () => {
-    const username = newUserName.value.trim();
-    const password = newPassword.value.trim();
-    if (!username || !password) return;
+  li.append(grip, star, main, actions);
+  bindDrag(li, user.id);
+  return li;
+}
 
-    usuarios.push({ username, password });
-    guardarUsuarios();
-    renderUsuarios();
+/* ---------- Acciones sobre usuarios ---------- */
 
-    newUserName.value = "";
-    newPassword.value = "";
+async function login(user, transform) {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) return showMessage(t("errNoAccess"), "error");
+  const result = await loginInTab(
+    tab.id,
+    applyTransform(transform, user.username),
+    applyTransform(transform, user.password),
+  );
+  if (!result.ok) {
+    return showMessage(t(result.reason === "no-form" ? "errNoForm" : "errNoAccess"), "error");
+  }
+  await store.setLastUsed({ id: user.id, transform });
+  window.close();
+}
+
+async function toggleFavorite(id) {
+  state.users = state.users.map((u) => (u.id === id ? { ...u, favorite: !u.favorite } : u));
+  await persist();
+}
+
+let deleteTimer;
+async function requestDelete(id) {
+  clearTimeout(deleteTimer);
+  if (state.pendingDelete !== id) {
+    state.pendingDelete = id;
+    renderList();
+    document.querySelector(`[data-id="${CSS.escape(id)}"] .danger`)?.focus();
+    deleteTimer = setTimeout(() => {
+      state.pendingDelete = null;
+      renderList();
+    }, 4000);
+    return;
+  }
+  state.pendingDelete = null;
+  const removed = state.users.find((u) => u.id === id);
+  state.users = state.users.filter((u) => u.id !== id);
+  if (state.editingId === id) closeUserForm();
+  await persist(t("msgDeleted", [removed?.username ?? ""]));
+}
+
+/* ---------- Arrastrar y soltar / teclado ---------- */
+
+function bindDrag(li, id) {
+  li.addEventListener("dragstart", (event) => {
+    state.dragId = id;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+    li.classList.add("dragging");
   });
+  li.addEventListener("dragend", () => {
+    state.dragId = null;
+    li.classList.remove("dragging");
+  });
+  li.addEventListener("dragover", (event) => {
+    if (!state.dragId || state.dragId === id) return;
+    event.preventDefault();
+    li.classList.add("drop-target");
+  });
+  li.addEventListener("dragleave", () => li.classList.remove("drop-target"));
+  li.addEventListener("drop", async (event) => {
+    event.preventDefault();
+    li.classList.remove("drop-target");
+    if (!state.dragId || state.dragId === id) return;
+    state.users = moveUser(state.users, state.dragId, id);
+    state.dragId = null;
+    await persist();
+  });
+  // Alt + flecha arriba/abajo para reordenar sin ratón.
+  li.addEventListener("keydown", async (event) => {
+    if (event.target !== li || !event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const shown = visibleUsers(state.users, { env: state.envFilter, query: state.query });
+    const index = shown.findIndex((u) => u.id === id);
+    const neighbour = shown[index + (event.key === "ArrowUp" ? -1 : 1)];
+    if (!neighbour) return;
+    state.users = moveUser(state.users, id, neighbour.id);
+    await persist();
+    document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();
+  });
+}
 
-  exportBtn.onclick = () => {
-    const dataStr = JSON.stringify(usuarios, null, 2);
-    const blob = new Blob([dataStr], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "usuarios.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+/* ---------- Formulario añadir / editar ---------- */
+
+function openUserForm(id) {
+  state.editingId = id;
+  const user = id ? state.users.find((u) => u.id === id) : null;
+  $("userFormTitle").textContent = t(user ? "editUser" : "addUser");
+  $("userFormSubmit").textContent = t(user ? "save" : "add");
+  $("formUsername").value = user?.username ?? "";
+  $("formPassword").value = user?.password ?? "";
+  $("formAlias").value = user?.alias ?? "";
+  $("formEnv").value = user ? user.env : (state.tabEnv ?? "");
+  setPasswordVisible(false);
+  openPanel("toggleUserForm", true);
+  $("formUsername").focus();
+}
+
+function closeUserForm() {
+  state.editingId = null;
+  $("userFormPanel").reset();
+  openPanel("toggleUserForm", false);
+}
+
+function setPasswordVisible(visible) {
+  $("formPassword").type = visible ? "text" : "password";
+  const toggle = $("togglePassword");
+  toggle.setAttribute("aria-pressed", String(visible));
+  toggle.title = t(visible ? "hidePassword" : "showPassword");
+  toggle.setAttribute("aria-label", toggle.title);
+}
+
+async function submitUserForm(event) {
+  event.preventDefault();
+  const data = {
+    username: $("formUsername").value.trim(),
+    password: $("formPassword").value.trim(),
+    alias: $("formAlias").value,
+    env: $("formEnv").value,
   };
+  if (!data.username || !data.password) return showMessage(t("errRequired"), "error");
+  if (findDuplicate(state.users, data, state.editingId)) {
+    return showMessage(t("errDuplicate", [data.username]), "error");
+  }
+  if (state.editingId) {
+    state.users = state.users.map((u) => (u.id === state.editingId ? normalizeUser({ ...u, ...data }) : u));
+  } else {
+    state.users = [...state.users, normalizeUser(data)];
+  }
+  const wasEditing = Boolean(state.editingId);
+  if (await persist(t(wasEditing ? "msgUpdated" : "msgAdded", [data.username]))) {
+    if (wasEditing) {
+      closeUserForm();
+    } else {
+      // Deja el formulario abierto para añadir varios seguidos.
+      $("userFormPanel").reset();
+      $("formEnv").value = state.tabEnv ?? "";
+      $("formUsername").focus();
+    }
+  }
+}
 
-  importBtn.onclick = () => {
-	importFile.click();
-  };
+/* ---------- Importar / exportar ---------- */
 
-  importFile.addEventListener("change", () => {
-	const file = importFile.files[0];
-	if (!file) return;
-  
-	const reader = new FileReader();
-	reader.onload = (e) => {
-	  try {
-		const imported = JSON.parse(e.target.result);
-		if (!Array.isArray(imported)) throw new Error("Formato incorrecto");
-		for (const user of imported) {
-		  if (typeof user.username !== "string" || typeof user.password !== "string") {
-			throw new Error("Estructura inválida");
-		  }
-		}
-		usuarios = imported;
-		guardarUsuarios();
-		renderUsuarios();
-		alert("Importado correctamente");
-		importFile.value = ""; // reset input
-	  } catch (err) {
-		alert("Error al importar: " + err.message);
-	  }
-	};
-	reader.readAsText(file);
+function download(filename, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = el("a", { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportUsers() {
+  const list = toExportList(state.users);
+  if (!$("exportEncrypt").checked) {
+    download("xlnetsUtils-usuarios.json", list);
+    return showMessage(t("msgExported", [String(list.length)]));
+  }
+  const password = $("exportPassword").value;
+  if (password.length < MIN_PASSWORD) return showMessage(t("errPasswordShort", [String(MIN_PASSWORD)]), "error");
+  const encrypted = await encryptWithPassword(password, { users: list });
+  download("xlnetsUtils-usuarios-cifrado.json", { format: EXPORT_FORMAT, schema: SCHEMA, encrypted });
+  $("exportPassword").value = "";
+  showMessage(t("msgExported", [String(list.length)]));
+}
+
+function resetImport() {
+  state.pendingImport = null;
+  $("importFile").value = "";
+  $("importPassword").value = "";
+  $("importPasswordForm").hidden = true;
+  $("importChoice").hidden = true;
+}
+
+const IMPORT_ERRORS = {
+  "invalid-json": "errInvalidJson",
+  "invalid-format": "errInvalidFormat",
+  "invalid-structure": "errInvalidStructure",
+};
+
+function importError(error) {
+  resetImport();
+  showMessage(t("errImport", [t(IMPORT_ERRORS[error.message] ?? "errInvalidFormat")]), "error");
+}
+
+async function readImportFile() {
+  const file = $("importFile").files[0];
+  if (!file) return;
+  try {
+    const parsed = parseImport(await file.text());
+    if (parsed.encrypted) {
+      state.pendingImport = { encrypted: parsed.encrypted };
+      $("importPasswordForm").hidden = false;
+      $("importPassword").focus();
+    } else {
+      offerImport(parsed.users);
+    }
+  } catch (error) {
+    importError(error);
+  }
+}
+
+async function decryptImport(event) {
+  event.preventDefault();
+  try {
+    const data = await decryptWithPassword($("importPassword").value, state.pendingImport.encrypted);
+    $("importPasswordForm").hidden = true;
+    offerImport(validateList(data.users));
+  } catch (error) {
+    if (IMPORT_ERRORS[error.message]) return importError(error);
+    showMessage(t("errWrongPassword"), "error");
+  }
+}
+
+function offerImport(users) {
+  if (state.users.length === 0) return applyImport(users, "replace");
+  state.pendingImport = { users };
+  $("importSummary").textContent = t("msgImportSummary", [String(users.length), String(state.users.length)]);
+  $("importChoice").hidden = false;
+  $("importMerge").focus();
+}
+
+async function applyImport(users, mode) {
+  if (mode === "merge") {
+    const result = mergeUsers(state.users, users);
+    state.users = result.users;
+    resetImport();
+    await persist(t("msgImported", [String(result.added), String(result.updated)]));
+  } else {
+    state.users = users;
+    resetImport();
+    await persist(t("msgReplaced", [String(users.length)]));
+  }
+}
+
+/* ---------- Seguridad (contraseña maestra) ---------- */
+
+function renderSecurity() {
+  $("securityStatus").textContent = t(state.encrypted ? "securityOn" : "securityOff");
+  $("masterSubmit").textContent = t(state.encrypted ? "changeMasterPassword" : "enableEncryption");
+  $("disableForm").hidden = !state.encrypted;
+  $("masterForm").reset();
+  $("disableForm").reset();
+}
+
+async function submitMaster(event) {
+  event.preventDefault();
+  const password = $("masterPassword").value;
+  if (password.length < MIN_PASSWORD) return showMessage(t("errPasswordShort", [String(MIN_PASSWORD)]), "error");
+  if (password !== $("masterPasswordRepeat").value) return showMessage(t("errPasswordMismatch"), "error");
+  const wasEncrypted = state.encrypted;
+  await store.enableEncryption(password, state.users);
+  state.encrypted = true;
+  renderSecurity();
+  render();
+  showMessage(t(wasEncrypted ? "msgPasswordChanged" : "msgEncryptionOn"));
+}
+
+async function submitDisable(event) {
+  event.preventDefault();
+  try {
+    state.users = await store.disableEncryption($("disablePassword").value);
+  } catch {
+    return showMessage(t("errWrongPassword"), "error");
+  }
+  state.encrypted = false;
+  renderSecurity();
+  render();
+  showMessage(t("msgEncryptionOff"));
+}
+
+async function submitUnlock(event) {
+  event.preventDefault();
+  try {
+    state.users = await store.unlock($("unlockPassword").value);
+  } catch {
+    $("unlockPassword").select();
+    return showMessage(t("errWrongPassword"), "error");
+  }
+  $("unlockForm").reset();
+  state.locked = false;
+  render();
+  $("search").focus();
+}
+
+async function lockNow() {
+  await store.lock();
+  openPanel(null, false);
+  await reload();
+  showMessage(t("msgLocked"));
+}
+
+let resetArmed = false;
+async function resetAll() {
+  if (!resetArmed) {
+    resetArmed = true;
+    $("resetBtn").textContent = t("resetConfirm");
+    return;
+  }
+  await store.resetAll();
+  resetArmed = false;
+  $("resetBtn").textContent = t("resetAll");
+  await reload();
+  showMessage(t("msgReset"));
+}
+
+/* ---------- Atajo de teclado ---------- */
+
+async function renderShortcutHint() {
+  const commands = await chrome.commands.getAll();
+  const shortcut = commands.find((c) => c.name === "login-last-user")?.shortcut;
+  $("shortcutHint").textContent = shortcut ? t("shortcutHint", [shortcut]) : t("shortcutUnset");
+}
+
+/* ---------- Inicio ---------- */
+
+function bindEvents() {
+  for (const id of Object.keys(PANELS)) $(id).addEventListener("click", () => togglePanel(id));
+
+  $("search").addEventListener("input", (event) => {
+    state.query = event.target.value;
+    renderList();
   });
+  for (const button of document.querySelectorAll(".segmented button")) {
+    button.addEventListener("click", () => {
+      state.envFilter = button.dataset.env;
+      renderFilter();
+      renderList();
+    });
+  }
 
-  renderUsuarios();
+  $("userFormPanel").addEventListener("submit", submitUserForm);
+  $("userFormCancel").addEventListener("click", closeUserForm);
+  $("togglePassword").addEventListener("click", () => setPasswordVisible($("formPassword").type === "password"));
 
-  document.getElementById("toggleAddUser").addEventListener("click", () => {
-	const form = document.getElementById("userForm");
-	form.style.display = form.style.display === "none" ? "block" : "none";
+  $("exportEncrypt").addEventListener("change", (event) => {
+    $("exportPasswordField").hidden = !event.target.checked;
   });
-  
-  document.getElementById("toggleImportExport").addEventListener("click", () => {
-	const section = document.getElementById("importExportSection");
-	section.style.display = section.style.display === "none" ? "block" : "none";
+  $("exportBtn").addEventListener("click", exportUsers);
+  $("importBtn").addEventListener("click", () => {
+    resetImport();
+    $("importFile").click();
   });
-});
+  $("importFile").addEventListener("change", readImportFile);
+  $("importPasswordForm").addEventListener("submit", decryptImport);
+  $("importMerge").addEventListener("click", () => applyImport(state.pendingImport.users, "merge"));
+  $("importReplace").addEventListener("click", () => applyImport(state.pendingImport.users, "replace"));
+  $("importCancel").addEventListener("click", resetImport);
+
+  $("masterForm").addEventListener("submit", submitMaster);
+  $("disableForm").addEventListener("submit", submitDisable);
+  $("unlockForm").addEventListener("submit", submitUnlock);
+  $("lockBtn").addEventListener("click", lockNow);
+  $("resetBtn").addEventListener("click", resetAll);
+
+  document.addEventListener("keydown", (event) => {
+    // "/" o Ctrl+F llevan al buscador.
+    const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName);
+    if ((event.key === "/" && !typing) || ((event.ctrlKey || event.metaKey) && event.key === "f")) {
+      if (!$("mainView").hidden) {
+        event.preventDefault();
+        $("search").focus();
+      }
+    }
+  });
+}
+
+async function init() {
+  localizePage();
+  bindEvents();
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  state.tabEnv = detectEnv(tab?.url);
+  state.envFilter = state.tabEnv ?? "all";
+  renderEnvBadge();
+
+  const migrated = await store.migrateLegacy(localStorage);
+  await reload();
+  if (migrated > 0) showMessage(t("msgMigrated", [String(migrated)]));
+  if (!state.locked) $("search").focus();
+  renderShortcutHint();
+}
+
+init();

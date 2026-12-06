@@ -1,33 +1,47 @@
 {
-   "manifest_version": 3,
-   "name": "xlnetsUtils",
-   "description": "Utilidades autenticación XLNETs",
-   "version": "3.0",
-   "icons": {
-      "128": "images/uda.png"
-   },
-   "action": {
-      "default_popup": "popup.html",
-      "default_icon": {
-         "48": "images/uda.png"
-      },
-      "default_width": 500
-   },
-   "background": {
-      "service_worker": "background.js"
-   },
-   "permissions": [
-      "unlimitedStorage",
-      "notifications",
-      "storage",
-      "activeTab",
-      "tabs",
-      "scripting",
-      "storage"
-   ],
-   "host_permissions": [
-      "http://*/*",
-      "https://*/*",
-      "file://*/*"
-   ]   
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "xlnetsUtils",
+  "description": "__MSG_extDescription__",
+  "version": "3.1.0",
+  "default_locale": "es",
+  "minimum_chrome_version": "102",
+  "icons": {
+    "16": "images/icon16.png",
+    "32": "images/icon32.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_extName__",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "32": "images/icon32.png",
+      "48": "images/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.euskalsarea.eus/*", "*://*.euskadi.eus/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["*://*.euskalsarea.eus/*", "*://*.euskadi.eus/*"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+U" },
+      "description": "__MSG_cmdOpenPopup__"
+    },
+    "login-last-user": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "__MSG_cmdLoginLast__"
+    }
+  }
 }

@@ -1,0 +1,369 @@
+{
+  "extName": {
+    "message": "xlnetsUtils"
+  },
+  "extDescription": {
+    "message": "XLNetS-en autentifikaziorako tresnak: proba-erabiltzaileak, klik batez saioa hasi eta WIA desgaituta DES/PRU-n."
+  },
+  "cmdOpenPopup": {
+    "message": "Ireki erabiltzaileen zerrenda"
+  },
+  "cmdLoginLast": {
+    "message": "Hasi saioa erabilitako azken erabiltzailearekin"
+  },
+  "badgeLocked": {
+    "message": "Zerrenda zifratuta dago: desblokeatu pasahitz nagusiarekin."
+  },
+  "badgeNoLastUser": {
+    "message": "Oraindik ez duzu erabiltzailerik erabili zerrendatik."
+  },
+  "errNoForm": {
+    "message": "Orri honek ez du XLNetS-eko saio-hasierako formularioa."
+  },
+  "errNoAccess": {
+    "message": "Ezin da fitxa honetara sartu. Ireki XLNetS-eko saio-hasierako orria eta saiatu berriro."
+  },
+  "headerTitle": {
+    "message": "Gordetako erabiltzaileak"
+  },
+  "lockNow": {
+    "message": "Blokeatu orain"
+  },
+  "lockedText": {
+    "message": "Zerrenda zifratuta dago. Sartu pasahitz nagusia."
+  },
+  "masterPassword": {
+    "message": "Pasahitz nagusia"
+  },
+  "unlock": {
+    "message": "Desblokeatu"
+  },
+  "forgotPassword": {
+    "message": "Pasahitz nagusia ahaztu duzu?"
+  },
+  "resetText": {
+    "message": "Hura gabe ezin dira erabiltzaileak berreskuratu. Dena ezaba dezakezu eta hutsetik hasi."
+  },
+  "resetAll": {
+    "message": "Ezabatu datu guztiak"
+  },
+  "resetConfirm": {
+    "message": "Sakatu berriro dena ezabatzeko"
+  },
+  "searchPlaceholder": {
+    "message": "Bilatu erabiltzailea edo deskribapena"
+  },
+  "envFilter": {
+    "message": "Iragazi ingurunearen arabera"
+  },
+  "envAll": {
+    "message": "Denak"
+  },
+  "envBadgeTitle": {
+    "message": "Uneko fitxaren ingurunea"
+  },
+  "addUser": {
+    "message": "Gehitu erabiltzailea"
+  },
+  "editUser": {
+    "message": "Editatu erabiltzailea"
+  },
+  "importExport": {
+    "message": "Inportatu / Esportatu"
+  },
+  "security": {
+    "message": "Segurtasuna"
+  },
+  "username": {
+    "message": "Erabiltzailea"
+  },
+  "password": {
+    "message": "Pasahitza"
+  },
+  "showPassword": {
+    "message": "Erakutsi pasahitza"
+  },
+  "hidePassword": {
+    "message": "Ezkutatu pasahitza"
+  },
+  "alias": {
+    "message": "Deskribapena (aukerakoa)"
+  },
+  "aliasPlaceholder": {
+    "message": "adib. administratzailea, ziurtagiririk gabeko herritarra…"
+  },
+  "environment": {
+    "message": "Ingurunea"
+  },
+  "envAny": {
+    "message": "Ingurune guztiak"
+  },
+  "envDes": {
+    "message": "Garapena (DES)"
+  },
+  "envPru": {
+    "message": "Probak (PRU)"
+  },
+  "add": {
+    "message": "Gehitu"
+  },
+  "save": {
+    "message": "Gorde"
+  },
+  "cancel": {
+    "message": "Utzi"
+  },
+  "exportTitle": {
+    "message": "Esportatu"
+  },
+  "exportEncrypt": {
+    "message": "Zifratu fitxategia pasahitz batekin"
+  },
+  "filePassword": {
+    "message": "Fitxategiaren pasahitza"
+  },
+  "exportJson": {
+    "message": "Esportatu JSON"
+  },
+  "importTitle": {
+    "message": "Inportatu"
+  },
+  "importJson": {
+    "message": "Inportatu JSON"
+  },
+  "importEncryptedText": {
+    "message": "Fitxategia zifratuta dago. Sartu bere pasahitza."
+  },
+  "continue": {
+    "message": "Jarraitu"
+  },
+  "importMerge": {
+    "message": "Batu"
+  },
+  "importReplace": {
+    "message": "Ordeztu dena"
+  },
+  "newMasterPassword": {
+    "message": "Pasahitz nagusi berria (gutxienez 8 karaktere)"
+  },
+  "repeatPassword": {
+    "message": "Errepikatu pasahitza"
+  },
+  "enableEncryption": {
+    "message": "Aktibatu zifratzea"
+  },
+  "changeMasterPassword": {
+    "message": "Aldatu pasahitz nagusia"
+  },
+  "currentMasterPassword": {
+    "message": "Uneko pasahitz nagusia"
+  },
+  "disableEncryption": {
+    "message": "Kendu zifratzea"
+  },
+  "securityOff": {
+    "message": "Pasahitzak zifratu gabe gordetzen dira nabigatzaile honetan. Pasahitz nagusi batekin zifratu egiten dira (AES-GCM), eta nabigatzailearen saio bakoitzean behin bakarrik sartu beharko duzu."
+  },
+  "securityOn": {
+    "message": "Zerrenda zure pasahitz nagusiarekin zifratuta dago. Nabigatzailearen saio bakoitzean behin eskatzen da."
+  },
+  "transformOriginal": {
+    "message": "Jatorrizkoa"
+  },
+  "transformUpper": {
+    "message": "MAIUSK."
+  },
+  "transformLower": {
+    "message": "minusk."
+  },
+  "loginAs": {
+    "message": "Hasi saioa $P1$ gisa ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "transformOriginalFull": {
+    "message": "dagoen bezala"
+  },
+  "transformUpperFull": {
+    "message": "maiuskulaz"
+  },
+  "transformLowerFull": {
+    "message": "minuskulaz"
+  },
+  "favorite": {
+    "message": "Gogokoa"
+  },
+  "edit": {
+    "message": "Editatu"
+  },
+  "delete": {
+    "message": "Ezabatu"
+  },
+  "confirmDelete": {
+    "message": "Berretsi: ezabatu $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteShort": {
+    "message": "Ezabatu?"
+  },
+  "dragHint": {
+    "message": "Arrastatu ordena aldatzeko (edo Alt + geziak)"
+  },
+  "emptyNoUsers": {
+    "message": "Oraindik ez dago erabiltzailerik. Gehitu bat edo inportatu JSON bat."
+  },
+  "emptyNoMatch": {
+    "message": "Ez dago bilaketarekin edo ingurunearekin bat datorren erabiltzailerik."
+  },
+  "errRequired": {
+    "message": "Erabiltzailea eta pasahitza derrigorrezkoak dira."
+  },
+  "errDuplicate": {
+    "message": "$P1$ erabiltzailea badago jada ingurune horretan.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errWrongPassword": {
+    "message": "Pasahitz okerra."
+  },
+  "errPasswordShort": {
+    "message": "Pasahitzak gutxienez $P1$ karaktere izan behar ditu.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPasswordMismatch": {
+    "message": "Pasahitzak ez datoz bat."
+  },
+  "errLocked": {
+    "message": "Zerrenda blokeatu egin da. Desblokeatu eta saiatu berriro."
+  },
+  "errImport": {
+    "message": "Errorea inportatzean: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInvalidJson": {
+    "message": "fitxategia ez da baliozko JSON bat."
+  },
+  "errInvalidFormat": {
+    "message": "formatu okerra."
+  },
+  "errInvalidStructure": {
+    "message": "erabiltzaile bakoitzak username eta password behar ditu."
+  },
+  "msgAdded": {
+    "message": "$P1$ erabiltzailea gehitu da.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgUpdated": {
+    "message": "$P1$ erabiltzailea eguneratu da.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgDeleted": {
+    "message": "$P1$ erabiltzailea ezabatu da.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgMigrated": {
+    "message": "Aurreko bertsioko $P1$ erabiltzaile ekarri dira.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgImportSummary": {
+    "message": "Fitxategiak $P1$ erabiltzaile ditu eta zuk $P2$ dituzu jada. Batu (berriak gehitu eta pasahitzak eguneratu) ala zerrenda ordeztu?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "msgImported": {
+    "message": "Inportazioa osatuta: $P1$ berri, $P2$ eguneratuta.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "msgReplaced": {
+    "message": "Zerrenda ordeztuta: $P1$ erabiltzaile.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgExported": {
+    "message": "$P1$ erabiltzaile esportatu dira.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgEncryptionOn": {
+    "message": "Zifratzea aktibatuta."
+  },
+  "msgEncryptionOff": {
+    "message": "Zifratzea desaktibatuta."
+  },
+  "msgPasswordChanged": {
+    "message": "Pasahitz nagusia aldatu da."
+  },
+  "msgLocked": {
+    "message": "Zerrenda blokeatuta."
+  },
+  "msgReset": {
+    "message": "Datu guztiak ezabatu dira."
+  },
+  "shortcutHint": {
+    "message": "Lasterbidea: $P1$ erabilitako azken erabiltzailearekin hasten du saioa.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutUnset": {
+    "message": "Konfiguratu lasterbide bat azken erabiltzailearekin saioa hasteko: chrome://extensions/shortcuts."
+  }
+}
