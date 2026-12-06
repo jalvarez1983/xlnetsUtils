@@ -1,6 +1,6 @@
 {
   "name": "xlnetsutils",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Extensión de Chrome/Edge con utilidades para la autenticación en XLNetS",
   "license": "MIT",
@@ -15,7 +15,9 @@
     "test": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
     "check": "npm run lint && npm run format:check && npm test && npm run test:e2e",
-    "zip": "mkdir -p dist && rm -f dist/xlnetsUtils.zip && zip -r -X dist/xlnetsUtils.zip xlnetsUtils -x \"*.DS_Store\""
+    "zip": "mkdir -p dist && rm -f dist/xlnetsUtils.zip && zip -r -X dist/xlnetsUtils.zip xlnetsUtils -x \"*.DS_Store\"",
+    "xpi": "mkdir -p dist && rm -f dist/xlnetsUtils-firefox.xpi && cd xlnetsUtils && zip -r -X ../dist/xlnetsUtils-firefox.xpi . -x \"*.DS_Store\"",
+    "lint:firefox": "npx --yes web-ext@8 lint --source-dir xlnetsUtils --self-hosted"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

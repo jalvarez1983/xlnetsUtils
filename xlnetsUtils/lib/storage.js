@@ -1,13 +1,14 @@
-// Almacenamiento en chrome.storage.
+// Almacenamiento de la extensión (storage.local y storage.session de la API de extensiones).
 //
-// chrome.storage.local:
+// storage.local:
 //   schema   → 2
 //   users    → lista de usuarios (solo si NO hay contraseña maestra)
 //   vault    → { kdf, iterations, salt, iv, data } lista cifrada (si hay contraseña maestra)
 //   lastUsed → { id, transform } último usuario usado (para el atajo de teclado)
-// chrome.storage.session (en memoria, se borra al cerrar el navegador):
+// storage.session (en memoria, se borra al cerrar el navegador):
 //   vaultKey → clave AES de la sesión desbloqueada
 
+import { api } from "./browser.js";
 import {
   ITERATIONS,
   KDF,
@@ -22,12 +23,12 @@ import {
 } from "./crypto.js";
 import { SCHEMA, isValidUser, normalizeUser } from "./users.js";
 
-const local = () => chrome.storage.local;
-const session = () => chrome.storage.session;
+const local = () => api.storage.local;
+const session = () => api.storage.session;
 const LEGACY_KEY = "usuarios";
 
 /**
- * Pasa los usuarios del localStorage del popup (versiones ≤ 3.0) a chrome.storage.local.
+ * Pasa los usuarios del localStorage del popup (versiones ≤ 3.0) a storage.local.
  * Solo si todavía no hay datos nuevos; devuelve cuántos usuarios se han migrado.
  */
 export async function migrateLegacy(legacyStorage) {

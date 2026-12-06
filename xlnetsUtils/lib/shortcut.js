@@ -1,31 +1,32 @@
 // Atajo de teclado: inicia sesión en la pestaña activa con el último usuario usado.
 
+import { api } from "./browser.js";
 import { applyTransform, loginInTab } from "./inject.js";
 import { getLastUsed, loadState } from "./storage.js";
 
 const BADGE_MS = 4000;
 
 async function flag(tabId, messageKey) {
-  const title = chrome.i18n.getMessage(messageKey);
-  await chrome.action.setBadgeBackgroundColor({ color: "#cc3f3f", tabId });
-  await chrome.action.setBadgeText({ text: "!", tabId });
-  await chrome.action.setTitle({ title, tabId });
+  const title = api.i18n.getMessage(messageKey);
+  await api.action.setBadgeBackgroundColor({ color: "#cc3f3f", tabId });
+  await api.action.setBadgeText({ text: "!", tabId });
+  await api.action.setTitle({ title, tabId });
   setTimeout(() => {
-    chrome.action.setBadgeText({ text: "", tabId }).catch(() => {});
-    chrome.action.setTitle({ title: chrome.i18n.getMessage("extName"), tabId }).catch(() => {});
+    api.action.setBadgeText({ text: "", tabId }).catch(() => {});
+    api.action.setTitle({ title: api.i18n.getMessage("extName"), tabId }).catch(() => {});
   }, BADGE_MS);
 }
 
 async function openPopup() {
   try {
-    await chrome.action.openPopup();
+    await api.action.openPopup();
   } catch {
     // openPopup no está disponible en todas las versiones; el aviso en el icono basta.
   }
 }
 
 export async function loginLastUser(tab) {
-  const target = tab?.id ? tab : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+  const target = tab?.id ? tab : (await api.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (!target?.id) return;
 
   const state = await loadState();

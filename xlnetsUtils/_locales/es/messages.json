@@ -365,5 +365,17 @@
   },
   "shortcutUnset": {
     "message": "Configura un atajo para iniciar sesión con el último usuario en chrome://extensions/shortcuts."
+  },
+  "shortcutUnsetFirefox": {
+    "message": "Configura un atajo para iniciar sesión con el último usuario en about:addons → ⚙ → Gestionar atajos de teclado."
+  },
+  "permissionMissing": {
+    "message": "La extensión no tiene acceso a los dominios de XLNetS: no puede desactivar WIA ni usar el atajo."
+  },
+  "grantPermission": {
+    "message": "Dar acceso"
+  },
+  "msgPermissionGranted": {
+    "message": "Acceso concedido."
   }
 }

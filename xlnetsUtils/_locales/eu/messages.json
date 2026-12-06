@@ -365,5 +365,17 @@
   },
   "shortcutUnset": {
     "message": "Konfiguratu lasterbide bat azken erabiltzailearekin saioa hasteko: chrome://extensions/shortcuts."
+  },
+  "shortcutUnsetFirefox": {
+    "message": "Konfiguratu lasterbide bat azken erabiltzailearekin saioa hasteko: about:addons → ⚙ → Kudeatu laster-teklak."
+  },
+  "permissionMissing": {
+    "message": "Luzapenak ez du XLNetS-eko domeinuetarako sarbiderik: ezin du WIA desgaitu ezta lasterbidea erabili ere."
+  },
+  "grantPermission": {
+    "message": "Eman sarbidea"
+  },
+  "msgPermissionGranted": {
+    "message": "Sarbidea emanda."
   }
 }

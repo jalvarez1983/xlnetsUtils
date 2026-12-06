@@ -1,5 +1,7 @@
 // Inyección de usuario y contraseña en el formulario de login de XLNetS.
 
+import { api } from "./browser.js";
+
 export const TRANSFORMS = {
   original: (s) => s,
   upper: (s) => s.toUpperCase(),
@@ -11,7 +13,7 @@ export function applyTransform(transform, value) {
 }
 
 /**
- * Se ejecuta dentro de la página (chrome.scripting.executeScript), así que debe
+ * Se ejecuta dentro de la página (api.scripting.executeScript), así que debe
  * ser autocontenida: no puede usar nada de fuera de la función.
  */
 export function fillLoginForm(username, password) {
@@ -40,7 +42,7 @@ export function fillLoginForm(username, password) {
 /** Rellena el login en la pestaña indicada. Nunca lanza: devuelve { ok, reason }. */
 export async function loginInTab(tabId, username, password) {
   try {
-    const [injection] = await chrome.scripting.executeScript({
+    const [injection] = await api.scripting.executeScript({
       target: { tabId },
       func: fillLoginForm,
       args: [username, password],

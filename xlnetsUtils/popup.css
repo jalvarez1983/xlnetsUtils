@@ -470,3 +470,21 @@ p {
 .danger-zone p {
   margin: 8px 0;
 }
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Popup abierto en una pestaña (Importar / Exportar en Firefox) */
+body.in-tab {
+  width: auto;
+  max-width: 640px;
+  margin: 24px auto;
+}
+
+.in-tab .btn-login {
+  display: none;
+}
