@@ -69,7 +69,7 @@ La exportación sin cifrar es una lista, compatible con versiones anteriores:
 
 ## Desarrollo
 
-Requiere Node.js 20 o superior.
+Requiere Node.js 20.19 o superior en la rama 20, o 22.13 o superior (lo que pide ESLint 10).
 
 ```bash
 npm install
