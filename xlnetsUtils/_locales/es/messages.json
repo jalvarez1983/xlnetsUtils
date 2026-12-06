@@ -1,0 +1,369 @@
+{
+  "extName": {
+    "message": "xlnetsUtils"
+  },
+  "extDescription": {
+    "message": "Utilidades para la autenticación en XLNetS: usuarios de prueba, login con un clic y WIA desactivado en DES/PRU."
+  },
+  "cmdOpenPopup": {
+    "message": "Abrir la lista de usuarios"
+  },
+  "cmdLoginLast": {
+    "message": "Iniciar sesión con el último usuario usado"
+  },
+  "badgeLocked": {
+    "message": "La lista está cifrada: desbloquéala con la contraseña maestra."
+  },
+  "badgeNoLastUser": {
+    "message": "Todavía no has usado ningún usuario desde la lista."
+  },
+  "errNoForm": {
+    "message": "Esta página no tiene el formulario de login de XLNetS."
+  },
+  "errNoAccess": {
+    "message": "No se puede acceder a esta pestaña. Abre la página de login de XLNetS y vuelve a intentarlo."
+  },
+  "headerTitle": {
+    "message": "Usuarios guardados"
+  },
+  "lockNow": {
+    "message": "Bloquear ahora"
+  },
+  "lockedText": {
+    "message": "La lista está cifrada. Introduce la contraseña maestra."
+  },
+  "masterPassword": {
+    "message": "Contraseña maestra"
+  },
+  "unlock": {
+    "message": "Desbloquear"
+  },
+  "forgotPassword": {
+    "message": "¿Has olvidado la contraseña maestra?"
+  },
+  "resetText": {
+    "message": "Sin ella no se pueden recuperar los usuarios. Puedes borrar todo y empezar de cero."
+  },
+  "resetAll": {
+    "message": "Borrar todos los datos"
+  },
+  "resetConfirm": {
+    "message": "Pulsa otra vez para borrarlo todo"
+  },
+  "searchPlaceholder": {
+    "message": "Buscar usuario o descripción"
+  },
+  "envFilter": {
+    "message": "Filtrar por entorno"
+  },
+  "envAll": {
+    "message": "Todos"
+  },
+  "envBadgeTitle": {
+    "message": "Entorno de la pestaña actual"
+  },
+  "addUser": {
+    "message": "Añadir usuario"
+  },
+  "editUser": {
+    "message": "Editar usuario"
+  },
+  "importExport": {
+    "message": "Importar / Exportar"
+  },
+  "security": {
+    "message": "Seguridad"
+  },
+  "username": {
+    "message": "Usuario"
+  },
+  "password": {
+    "message": "Contraseña"
+  },
+  "showPassword": {
+    "message": "Mostrar contraseña"
+  },
+  "hidePassword": {
+    "message": "Ocultar contraseña"
+  },
+  "alias": {
+    "message": "Descripción (opcional)"
+  },
+  "aliasPlaceholder": {
+    "message": "p. ej. administrador, ciudadano sin certificado…"
+  },
+  "environment": {
+    "message": "Entorno"
+  },
+  "envAny": {
+    "message": "Todos los entornos"
+  },
+  "envDes": {
+    "message": "Desarrollo (DES)"
+  },
+  "envPru": {
+    "message": "Pruebas (PRU)"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "exportTitle": {
+    "message": "Exportar"
+  },
+  "exportEncrypt": {
+    "message": "Cifrar el fichero con una contraseña"
+  },
+  "filePassword": {
+    "message": "Contraseña del fichero"
+  },
+  "exportJson": {
+    "message": "Exportar JSON"
+  },
+  "importTitle": {
+    "message": "Importar"
+  },
+  "importJson": {
+    "message": "Importar JSON"
+  },
+  "importEncryptedText": {
+    "message": "El fichero está cifrado. Introduce su contraseña."
+  },
+  "continue": {
+    "message": "Continuar"
+  },
+  "importMerge": {
+    "message": "Fusionar"
+  },
+  "importReplace": {
+    "message": "Reemplazar todo"
+  },
+  "newMasterPassword": {
+    "message": "Nueva contraseña maestra (mínimo 8 caracteres)"
+  },
+  "repeatPassword": {
+    "message": "Repite la contraseña"
+  },
+  "enableEncryption": {
+    "message": "Activar cifrado"
+  },
+  "changeMasterPassword": {
+    "message": "Cambiar contraseña maestra"
+  },
+  "currentMasterPassword": {
+    "message": "Contraseña maestra actual"
+  },
+  "disableEncryption": {
+    "message": "Quitar cifrado"
+  },
+  "securityOff": {
+    "message": "Las contraseñas se guardan sin cifrar en este navegador. Con una contraseña maestra se cifran (AES-GCM) y solo tendrás que introducirla una vez por sesión del navegador."
+  },
+  "securityOn": {
+    "message": "La lista está cifrada con tu contraseña maestra. Se pide una vez por sesión del navegador."
+  },
+  "transformOriginal": {
+    "message": "Original"
+  },
+  "transformUpper": {
+    "message": "MAYÚS."
+  },
+  "transformLower": {
+    "message": "minús."
+  },
+  "loginAs": {
+    "message": "Iniciar sesión como $P1$ ($P2$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "transformOriginalFull": {
+    "message": "tal cual"
+  },
+  "transformUpperFull": {
+    "message": "en mayúsculas"
+  },
+  "transformLowerFull": {
+    "message": "en minúsculas"
+  },
+  "favorite": {
+    "message": "Favorito"
+  },
+  "edit": {
+    "message": "Editar"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "confirmDelete": {
+    "message": "Confirmar: eliminar $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmDeleteShort": {
+    "message": "¿Eliminar?"
+  },
+  "dragHint": {
+    "message": "Arrastra para reordenar (o Alt + flechas)"
+  },
+  "emptyNoUsers": {
+    "message": "Todavía no hay usuarios. Añade uno o importa un JSON."
+  },
+  "emptyNoMatch": {
+    "message": "Ningún usuario coincide con la búsqueda o el entorno."
+  },
+  "errRequired": {
+    "message": "El usuario y la contraseña son obligatorios."
+  },
+  "errDuplicate": {
+    "message": "Ya existe el usuario $P1$ en ese entorno.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errWrongPassword": {
+    "message": "Contraseña incorrecta."
+  },
+  "errPasswordShort": {
+    "message": "La contraseña debe tener al menos $P1$ caracteres.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPasswordMismatch": {
+    "message": "Las contraseñas no coinciden."
+  },
+  "errLocked": {
+    "message": "La lista se ha bloqueado. Desbloquéala y vuelve a intentarlo."
+  },
+  "errImport": {
+    "message": "Error al importar: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInvalidJson": {
+    "message": "el fichero no es un JSON válido."
+  },
+  "errInvalidFormat": {
+    "message": "formato incorrecto."
+  },
+  "errInvalidStructure": {
+    "message": "cada usuario necesita username y password."
+  },
+  "msgAdded": {
+    "message": "Usuario $P1$ añadido.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgUpdated": {
+    "message": "Usuario $P1$ actualizado.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgDeleted": {
+    "message": "Usuario $P1$ eliminado.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgMigrated": {
+    "message": "Se han trasladado $P1$ usuarios de la versión anterior.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgImportSummary": {
+    "message": "El fichero tiene $P1$ usuarios y ya tienes $P2$. ¿Fusionar (añade los nuevos y actualiza contraseñas) o reemplazar la lista?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "msgImported": {
+    "message": "Importación completada: $P1$ nuevos, $P2$ actualizados.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "msgReplaced": {
+    "message": "Lista reemplazada: $P1$ usuarios.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgExported": {
+    "message": "Exportados $P1$ usuarios.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgEncryptionOn": {
+    "message": "Cifrado activado."
+  },
+  "msgEncryptionOff": {
+    "message": "Cifrado desactivado."
+  },
+  "msgPasswordChanged": {
+    "message": "Contraseña maestra cambiada."
+  },
+  "msgLocked": {
+    "message": "Lista bloqueada."
+  },
+  "msgReset": {
+    "message": "Se han borrado todos los datos."
+  },
+  "shortcutHint": {
+    "message": "Atajo: $P1$ inicia sesión con el último usuario usado.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutUnset": {
+    "message": "Configura un atajo para iniciar sesión con el último usuario en chrome://extensions/shortcuts."
+  }
+}

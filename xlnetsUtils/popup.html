@@ -1,48 +1,250 @@
-<!DOCTYPE html>
-<html style="width:600px">
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>xlnetsUtils</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <title>Cargador de Usuarios</title>
-  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-  <link rel="stylesheet" href="popup.css">
-</head>
+  <body>
+    <!-- Iconos (sin dependencias externas) -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+        <path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />
+      </symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24">
+        <circle cx="9" cy="6" r="1" />
+        <circle cx="15" cy="6" r="1" />
+        <circle cx="9" cy="12" r="1" />
+        <circle cx="15" cy="12" r="1" />
+        <circle cx="9" cy="18" r="1" />
+        <circle cx="15" cy="18" r="1" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4" />
+      </symbol>
+    </svg>
 
-<body class="p-3">
-  <div class="app">
+    <main class="app">
+      <header class="app-header">
+        <h1 data-i18n="headerTitle">Usuarios guardados</h1>
+        <div class="header-side">
+          <span id="envBadge" class="env-badge" hidden></span>
+          <button id="lockBtn" class="icon-btn" type="button" data-i18n-title="lockNow" hidden>
+            <svg class="icon"><use href="#i-lock" /></svg>
+          </button>
+        </div>
+      </header>
 
-    <div class="app-header">
-      <h5>Usuarios guardados</h5>
-      <span class="app-badge">xlnetsUtils</span>
-    </div>
-    <ul id="userList" class="list-group mb-3"></ul>
+      <p id="message" class="message" role="status" aria-live="polite" hidden></p>
 
-    <div class="section-actions d-flex justify-content-end gap-2">
-      <button class="btn btn-secondary btn-sm" id="toggleAddUser">
-        <i class="fas fa-user-plus"></i> Añadir usuario
-      </button>
-      <button class="ml-2 btn btn-secondary btn-sm" id="toggleImportExport">
-        <i class="fas fa-file-import"></i> Importar / Exportar
-      </button>
-    </div>
-    <div id="userForm" class="form-group" style="display: none;">
-      <hr>
-      <input type="text" id="newUserName" class="form-control mb-2" placeholder="Usuario">
-      <input type="text" id="newPassword" class="form-control mb-2" placeholder="Contraseña">
-      <button id="addUser" class="btn btn-agregar btn-sm">Añadir</button>
-    </div>
+      <!-- Vista bloqueada (contraseña maestra) -->
+      <section id="lockedView" hidden>
+        <form id="unlockForm" class="stack">
+          <p data-i18n="lockedText">La lista está cifrada. Introduce la contraseña maestra.</p>
+          <label class="field">
+            <span data-i18n="masterPassword">Contraseña maestra</span>
+            <input id="unlockPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <div class="row">
+            <button class="btn btn-primary" type="submit" data-i18n="unlock">Desbloquear</button>
+          </div>
+        </form>
+        <details class="danger-zone">
+          <summary data-i18n="forgotPassword">¿Has olvidado la contraseña maestra?</summary>
+          <p data-i18n="resetText">
+            Sin ella no se pueden recuperar los usuarios. Puedes borrar todo y empezar de cero.
+          </p>
+          <button id="resetBtn" class="btn btn-danger" type="button" data-i18n="resetAll">
+            Borrar todos los datos
+          </button>
+        </details>
+      </section>
 
-    <div id="importExportSection" style="display: none;">
-      <hr>
-      <button id="exportBtn" class="btn btn-outline-secondary btn-sm mt-2">Exportar JSON</button>
-      <input type="file" id="importFile" accept=".json" style="display: none;">
-      <button id="importBtn" class="btn btn-outline-primary btn-sm mt-2">Importar JSON</button>
-    </div>
-  </div>
+      <!-- Vista principal -->
+      <section id="mainView" hidden>
+        <div class="toolbar">
+          <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+            <input
+              id="search"
+              type="search"
+              data-i18n-placeholder="searchPlaceholder"
+              data-i18n-aria-label="searchPlaceholder"
+            />
+          </label>
+          <div class="segmented" role="radiogroup" data-i18n-aria-label="envFilter">
+            <button type="button" role="radio" data-env="all" data-i18n="envAll">Todos</button>
+            <button type="button" role="radio" data-env="des">DES</button>
+            <button type="button" role="radio" data-env="pru">PRU</button>
+          </div>
+        </div>
 
-  <script src="popup.js"></script>
-</body>
+        <ul id="userList" class="user-list" data-i18n-aria-label="headerTitle"></ul>
+        <p id="emptyState" class="empty" hidden></p>
 
+        <div class="section-actions">
+          <button id="toggleUserForm" class="btn" type="button" aria-controls="userFormPanel" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+            <span data-i18n="addUser">Añadir usuario</span>
+          </button>
+          <button
+            id="toggleImportExport"
+            class="btn"
+            type="button"
+            aria-controls="importExportPanel"
+            aria-expanded="false"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+            <span data-i18n="importExport">Importar / Exportar</span>
+          </button>
+          <button id="toggleSecurity" class="btn" type="button" aria-controls="securityPanel" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+            <span data-i18n="security">Seguridad</span>
+          </button>
+        </div>
+
+        <!-- Añadir / editar usuario -->
+        <form id="userFormPanel" class="panel stack" hidden>
+          <h2 id="userFormTitle" data-i18n="addUser">Añadir usuario</h2>
+          <label class="field">
+            <span data-i18n="username">Usuario</span>
+            <input id="formUsername" name="username" type="text" autocomplete="off" spellcheck="false" required />
+          </label>
+          <label class="field">
+            <span data-i18n="password">Contraseña</span>
+            <span class="password-field">
+              <input id="formPassword" name="password" type="password" autocomplete="new-password" required />
+              <button
+                id="togglePassword"
+                class="icon-btn"
+                type="button"
+                aria-pressed="false"
+                data-i18n-title="showPassword"
+                data-i18n-aria-label="showPassword"
+              >
+                <svg class="icon"><use href="#i-eye" /></svg>
+              </button>
+            </span>
+          </label>
+          <label class="field">
+            <span data-i18n="alias">Descripción (opcional)</span>
+            <input
+              id="formAlias"
+              name="alias"
+              type="text"
+              autocomplete="off"
+              data-i18n-placeholder="aliasPlaceholder"
+            />
+          </label>
+          <label class="field">
+            <span data-i18n="environment">Entorno</span>
+            <select id="formEnv" name="env">
+              <option value="" data-i18n="envAny">Todos los entornos</option>
+              <option value="des" data-i18n="envDes">Desarrollo (DES)</option>
+              <option value="pru" data-i18n="envPru">Pruebas (PRU)</option>
+            </select>
+          </label>
+          <div class="row">
+            <button id="userFormSubmit" class="btn btn-success" type="submit" data-i18n="add">Añadir</button>
+            <button id="userFormCancel" class="btn" type="button" data-i18n="cancel">Cancelar</button>
+          </div>
+        </form>
+
+        <!-- Importar / exportar -->
+        <section id="importExportPanel" class="panel stack" hidden>
+          <h2 data-i18n="exportTitle">Exportar</h2>
+          <label class="check">
+            <input id="exportEncrypt" type="checkbox" />
+            <span data-i18n="exportEncrypt">Cifrar el fichero con una contraseña</span>
+          </label>
+          <label id="exportPasswordField" class="field" hidden>
+            <span data-i18n="filePassword">Contraseña del fichero</span>
+            <input id="exportPassword" type="password" autocomplete="new-password" />
+          </label>
+          <div class="row">
+            <button id="exportBtn" class="btn" type="button" data-i18n="exportJson">Exportar JSON</button>
+          </div>
+
+          <h2 data-i18n="importTitle">Importar</h2>
+          <input id="importFile" type="file" accept=".json,application/json" hidden />
+          <div class="row">
+            <button id="importBtn" class="btn btn-outline" type="button" data-i18n="importJson">Importar JSON</button>
+          </div>
+          <form id="importPasswordForm" class="stack" hidden>
+            <label class="field">
+              <span data-i18n="importEncryptedText">El fichero está cifrado. Introduce su contraseña.</span>
+              <input id="importPassword" type="password" autocomplete="off" />
+            </label>
+            <div class="row">
+              <button class="btn btn-primary" type="submit" data-i18n="continue">Continuar</button>
+            </div>
+          </form>
+          <div id="importChoice" class="stack" hidden>
+            <p id="importSummary"></p>
+            <div class="row">
+              <button id="importMerge" class="btn btn-primary" type="button" data-i18n="importMerge">Fusionar</button>
+              <button id="importReplace" class="btn btn-danger" type="button" data-i18n="importReplace">
+                Reemplazar todo
+              </button>
+              <button id="importCancel" class="btn" type="button" data-i18n="cancel">Cancelar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seguridad -->
+        <section id="securityPanel" class="panel stack" hidden>
+          <h2 data-i18n="security">Seguridad</h2>
+          <p id="securityStatus"></p>
+          <form id="masterForm" class="stack">
+            <label class="field">
+              <span data-i18n="newMasterPassword">Nueva contraseña maestra</span>
+              <input id="masterPassword" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <label class="field">
+              <span data-i18n="repeatPassword">Repite la contraseña</span>
+              <input id="masterPasswordRepeat" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <div class="row">
+              <button id="masterSubmit" class="btn btn-primary" type="submit" data-i18n="enableEncryption">
+                Activar cifrado
+              </button>
+            </div>
+          </form>
+          <form id="disableForm" class="stack" hidden>
+            <label class="field">
+              <span data-i18n="currentMasterPassword">Contraseña maestra actual</span>
+              <input id="disablePassword" type="password" autocomplete="current-password" required />
+            </label>
+            <div class="row">
+              <button class="btn btn-danger" type="submit" data-i18n="disableEncryption">Quitar cifrado</button>
+            </div>
+          </form>
+        </section>
+
+        <p id="shortcutHint" class="hint"></p>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
 </html>

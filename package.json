@@ -1,0 +1,27 @@
+{
+  "name": "xlnetsutils",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Extensión de Chrome/Edge con utilidades para la autenticación en XLNetS",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
+    "check": "npm run lint && npm run format:check && npm test && npm run test:e2e",
+    "zip": "mkdir -p dist && rm -f dist/xlnetsUtils.zip && zip -r -X dist/xlnetsUtils.zip xlnetsUtils -x \"*.DS_Store\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.2"
+  }
+}

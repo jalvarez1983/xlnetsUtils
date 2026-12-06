@@ -1,0 +1,32 @@
+# Publica una release con el zip de la extensión al crear una etiqueta vX.Y.Z.
+# La etiqueta debe coincidir con "version" de xlnetsUtils/manifest.json.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que la etiqueta coincide con la versión del manifest
+        run: |
+          version=$(node -p "require('./xlnetsUtils/manifest.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión del manifest ($version)"
+            exit 1
+          fi
+      - name: Empaquetar
+        run: npm run zip
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/xlnetsUtils.zip \
+            --title "xlnetsUtils $GITHUB_REF_NAME" \
+            --generate-notes

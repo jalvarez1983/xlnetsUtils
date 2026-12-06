@@ -1,54 +1,108 @@
 # xlnetsUtils
 
-Extensión de Chrome con utilidades para la autenticación en XLNetS
+Extensión de Chrome y Edge con utilidades para la autenticación en XLNetS.
 
-<img width="600" height="568" alt="image" src="https://github.com/user-attachments/assets/3720ab58-d565-4a6b-84d8-efa1239afc77" />
-e
+<img width="600" height="440" alt="Lista de usuarios de xlnetsUtils" src="docs/popup.png" />
 
 ## Características
 
-- Deshabilita autenticación WIA (en el entorno de desarrollo y pruebas)
-- Proporciona una lista de usuarios, almacenados en el localStorage.
-- Posibilidad de añadir usuarios de forma dinámica.
-- Botones para insertar usuario y contraseña en mayúsculas o minúsculas en la página de login de XLNetS.
-- Botón para eliminar usuarios con confirmación.
-- Importación y exportación de listado de usuarios en JSON.
+- **Desactiva la autenticación WIA** en los entornos de desarrollo (DES) y pruebas (PRU), y salta la página informativa de XLNetS.
+- **Lista de usuarios** con descripción opcional y entorno (DES, PRU o todos).
+- **Inicio de sesión con un clic**: rellena usuario y contraseña tal cual, en mayúsculas o en minúsculas, y pulsa "Aceptar". Si la pestaña no tiene el formulario de login, te avisa.
+- **Buscador** y **filtro por entorno**. Al abrir la extensión sobre una página de DES o PRU se filtra sola por ese entorno.
+- **Favoritos** arriba y **orden** a tu gusto: arrastra los usuarios o usa Alt + flechas.
+- **Editar** usuarios, **eliminar** con confirmación y aviso de **duplicados**.
+- **Atajo de teclado**: `Alt+Shift+L` inicia sesión con el último usuario usado (y `Alt+Shift+U` abre la lista). Se pueden cambiar en `chrome://extensions/shortcuts`.
+- **Contraseña maestra opcional**: cifra la lista (AES-GCM, clave derivada con PBKDF2) y se pide una vez por sesión del navegador.
+- **Importar / exportar** en JSON, opcionalmente cifrado con contraseña. Al importar puedes **fusionar** (añade los nuevos y actualiza contraseñas) o **reemplazar** la lista.
+- En **castellano y euskera** según el idioma del navegador, con **modo oscuro** automático.
+- Sin dependencias externas: no carga nada de internet.
 
 ## Instalación
 
 ### Chrome
 
-1. Descargar y descomprimir la extensión --> [xlnetsUtils.zip](https://github.com/user-attachments/files/24623106/xlnetsUtils.zip)
-
-2. Abre Chrome y navega a `chrome://extensions/`.
-3. Activa el modo "Desarrollador" en la esquina superior derecha.
-4. Haz clic en "Cargar extensión sin empaquetar" y selecciona el directorio descomprimido de la extensión.
-5. En el detalle de la extensión activa "Permitir en incognito"
-6. La extensión debería aparecer ahora en tu barra de herramientas.
-
+1. Descarga [xlnetsUtils.zip](https://github.com/jalvarez1983/xlnetsUtils/releases/latest/download/xlnetsUtils.zip) (última versión) y descomprímelo.
+2. Abre Chrome y ve a `chrome://extensions/`.
+3. Activa el "Modo de desarrollador" (arriba a la derecha).
+4. Pulsa "Cargar extensión sin empaquetar" y elige la carpeta `xlnetsUtils` (la que contiene `manifest.json`).
+5. En los detalles de la extensión, activa "Permitir en incógnito".
+6. Ancla la extensión para tenerla siempre visible en la barra de herramientas.
 
 ### Edge
 
-1. Descargar y descomprimir la extensión --> [xlnetsUtils.zip](https://github.com/jalvarez1983/xlnetsUtils/files/12395856/xlnetsUtils.zip)
+1. Descarga [xlnetsUtils.zip](https://github.com/jalvarez1983/xlnetsUtils/releases/latest/download/xlnetsUtils.zip) (última versión) y descomprímelo.
+2. Abre Edge y ve a `edge://extensions/`.
+3. Activa el "Modo para desarrolladores" (panel izquierdo).
+4. Pulsa "Cargar desempaquetada" y elige la carpeta `xlnetsUtils` (la que contiene `manifest.json`).
+5. En los detalles de la extensión, activa "Permitir en InPrivate".
+6. Ancla la extensión para tenerla siempre visible en la barra de herramientas.
 
-2. Abre Edge y navega a `edge://extensions/`.
-3. Activa el "Modo para desarrolladores" en el panel lateral izquierdo.
-4. Haz clic en "Cargar desempaquetado" y selecciona el directorio descomprimido de la extensión.
-5. En el detalle de la extensión activa "Permitir en InPrivate"
-6. La extensión debería aparecer ahora en tu barra de herramientas.
+### Actualizar desde la versión 3.0
+
+Sustituye la carpeta por la nueva y pulsa el botón de recargar de la extensión en `chrome://extensions/`. La primera vez que abras la lista, los usuarios guardados por la versión anterior se trasladan solos al nuevo almacenamiento.
 
 ## Uso
 
-1. Haz clic en el icono de la extensión para abrir el panel desplegable (no olvides anclar la extensión, de esta manera estará siempre visible)
-2. Aquí puedes ver la lista de usuarios, junto con opciones para insertar usuario/contraseña en mayúsculas, minúsculas o eliminar el usuario con confirmación.
-3. En "Importar / Exportar" puedes descargar el listado en JSON o importar uno existente.
-3. Para agregar un nuevo usuario, haz clic en "Añadir usuario", introduce el nombre del nuevo usuario y pulsa "Añadir".
+1. Pulsa el icono de la extensión (o `Alt+Shift+U`) para abrir la lista.
+2. En la página de login de XLNetS, pulsa **Original**, **MAYÚS.** o **minús.** en el usuario que quieras.
+3. **Añadir usuario** abre el formulario: usuario, contraseña, descripción y entorno. Pulsa Enter para guardar.
+4. **Importar / Exportar** descarga la lista en JSON (cifrada si marcas la casilla) o carga una existente.
+5. **Seguridad** activa, cambia o quita la contraseña maestra. El candado de la cabecera bloquea la lista al momento.
+6. `/` o `Ctrl+F` llevan al buscador.
 
-## Desarrollo y Contribuciones
+### Formato del JSON
 
-Si estás interesado en mejorar esta extensión o tienes sugerencias, ¡no dudes en hacer un fork y enviar un pull request! Se agradece cualquier contribución.
+La exportación sin cifrar es una lista, compatible con versiones anteriores:
+
+```json
+[{ "username": "usuario1", "password": "…", "alias": "Administrador", "env": "des", "favorite": true }]
+```
+
+`alias`, `env` (`"des"`, `"pru"` o `""` para todos) y `favorite` son opcionales: los ficheros antiguos con solo `username` y `password` se siguen importando.
+
+## Seguridad y privacidad
+
+- Los usuarios se guardan solo en tu navegador (`chrome.storage.local`). La extensión no envía datos a ningún sitio. Ver [PRIVACY.md](PRIVACY.md).
+- Sin contraseña maestra, las contraseñas se guardan sin cifrar en el perfil del navegador. Con ella se guardan cifradas y la clave de la sesión solo vive en memoria hasta que cierras el navegador.
+- La extensión solo actúa por su cuenta en `*.euskalsarea.eus` y `*.euskadi.eus`. En otras páginas solo rellena el login cuando tú pulsas un usuario o el atajo.
+
+## Desarrollo
+
+Requiere Node.js 20 o superior.
+
+```bash
+npm install
+```
+
+```bash
+npm run check
+```
+
+`npm run check` ejecuta ESLint, Prettier, las pruebas unitarias y las pruebas end-to-end, que cargan la extensión real en Chromium con páginas de XLNetS simuladas (la primera vez puede hacer falta `npx playwright install chromium`).
+
+| Qué                               | Dónde                                          |
+| --------------------------------- | ---------------------------------------------- |
+| Manifest, permisos y atajos       | `xlnetsUtils/manifest.json`                    |
+| Ajustes automáticos de la página  | `xlnetsUtils/content.js`                       |
+| Atajo de teclado (service worker) | `xlnetsUtils/background.js`, `lib/shortcut.js` |
+| Interfaz                          | `xlnetsUtils/popup.*`                          |
+| Almacenamiento y cifrado          | `xlnetsUtils/lib/storage.js`, `lib/crypto.js`  |
+| Lógica de la lista (sin Chrome)   | `xlnetsUtils/lib/users.js`                     |
+| Textos (castellano y euskera)     | `xlnetsUtils/_locales/<idioma>/messages.json`  |
+
+### Publicar una versión
+
+1. Sube `version` en `xlnetsUtils/manifest.json` (y en `package.json`) y añade la entrada en [CHANGELOG.md](CHANGELOG.md).
+2. Crea y sube la etiqueta: `git tag v3.1.0 && git push origin v3.1.0`.
+3. La GitHub Action **Release** genera `xlnetsUtils.zip` y lo publica; el enlace de descarga del README apunta siempre a la última.
+
+Para publicarla en la Chrome Web Store o en Edge Add-ons (y que se actualice sola), ver [docs/PUBLICAR.md](docs/PUBLICAR.md).
+
+## Contribuciones
+
+Si quieres mejorar la extensión o tienes sugerencias, haz un fork y envía un pull request. Cualquier contribución es bienvenida.
 
 ## Licencia
 
 [MIT](LICENSE)
-
